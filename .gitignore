@@ -1,0 +1,16 @@
+# Compiled class files
+bin/
+*.class
+
+# SQLite database file (generated automatically on startup)
+foundya.db
+*.db
+*.sqlite
+
+# IDE and OS specific
+.metadata/
+.settings/
+*.tmp
+*~
+Thumbs.db
+.DS_Store

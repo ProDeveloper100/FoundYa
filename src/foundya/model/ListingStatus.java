@@ -1,0 +1,5 @@
+package foundya.model;
+
+public enum ListingStatus {
+    PENDING_REVIEW, ACTIVE_LISTING, CLAIM_UNDER_REVIEW, MATCHED, RETURNED, REJECTED, WITHDRAWN
+}
