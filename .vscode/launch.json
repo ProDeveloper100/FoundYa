@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run FoundYa App (GUI)",
+            "request": "launch",
+            "mainClass": "foundya.Main",
+            "projectName": "FoundYa",
+            "vmArgs": "--enable-native-access=ALL-UNNAMED"
+        },
+        {
+            "type": "java",
+            "name": "Run System Verification Test (All 12 Features)",
+            "request": "launch",
+            "mainClass": "foundya.SystemVerificationTest",
+            "projectName": "FoundYa",
+            "vmArgs": "--enable-native-access=ALL-UNNAMED"
+        }
+    ]
+}

@@ -171,6 +171,15 @@ public class SystemVerificationTest {
         Map<String, Object> actRes = accountCtrl.activateAccount(4);
         System.out.println("  Reactivate result: " + actRes);
 
+        // Verify Multi-Admin Promotion & Demotion
+        Map<String, Object> promRes = accountCtrl.promoteToAdmin(3, "Appointed as co-administrator");
+        System.out.println("  Promote result: " + promRes);
+        assert UserRole.ADMIN == promRes.get("role");
+
+        Map<String, Object> demRes = accountCtrl.demoteToUser(3, "Role reverted back to regular user");
+        System.out.println("  Demote result: " + demRes);
+        assert UserRole.USER == demRes.get("role");
+
         // Clean up temporary test data so database stays pristine
         User cleanupUser = userRepo.findByEmail(testEmail);
         try (java.sql.Connection conn = DatabaseManager.getInstance().getConnection()) {

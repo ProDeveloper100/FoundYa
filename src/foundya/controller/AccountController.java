@@ -227,4 +227,46 @@ public class AccountController {
         res.put("message", "User " + target.getName() + " role updated to " + newRole);
         return res;
     }
+
+    public Map<String, Object> promoteToAdmin(int userId, String reason) {
+        Admin admin = SessionContext.requireAdmin();
+        User target = userRepo.findById(userId);
+        if (target == null) throw new IllegalArgumentException("User not found: " + userId);
+        if (target.isAdmin()) throw new IllegalArgumentException("User " + target.getName() + " is already an administrator.");
+        if (target.getStatus() != AccountStatus.ACTIVE) {
+            throw new IllegalStateException("Only active accounts can be promoted to administrator.");
+        }
+
+        userRepo.updateRole(userId, UserRole.ADMIN);
+        String note = (reason != null && !reason.trim().isEmpty()) ? reason.trim() : "Promoted to Administrator by " + admin.getName();
+        AuditLogger.log(admin, "PROMOTE_ADMIN", "User", String.valueOf(userId), note);
+        notifier.notify(userId, "Congratulations! Your FoundYa account has been promoted to Administrator privileges by " + admin.getName() + ".");
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("userId", userId);
+        res.put("role", UserRole.ADMIN);
+        res.put("message", "User " + target.getName() + " has been successfully promoted to Administrator.");
+        return res;
+    }
+
+    public Map<String, Object> demoteToUser(int userId, String reason) {
+        Admin admin = SessionContext.requireAdmin();
+        if (admin.getId() == userId) {
+            throw new IllegalArgumentException("Self-demotion prohibited: Administrators cannot demote their own account.");
+        }
+        User target = userRepo.findById(userId);
+        if (target == null) throw new IllegalArgumentException("User not found: " + userId);
+        if (!target.isAdmin()) throw new IllegalArgumentException("User " + target.getName() + " is not an administrator.");
+
+        userRepo.updateRole(userId, UserRole.USER);
+        String note = (reason != null && !reason.trim().isEmpty()) ? reason.trim() : "Demoted to regular User by " + admin.getName();
+        AuditLogger.log(admin, "DEMOTE_ADMIN", "User", String.valueOf(userId), note);
+        notifier.notify(userId, "Your FoundYa administrator privileges have been revoked by " + admin.getName() + ".");
+
+        Map<String, Object> res = new LinkedHashMap<>();
+        res.put("userId", userId);
+        res.put("role", UserRole.USER);
+        res.put("message", "User " + target.getName() + " has been demoted to regular User.");
+        return res;
+    }
 }
