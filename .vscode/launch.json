@@ -6,14 +6,16 @@
             "name": "Run FoundYa App (GUI)",
             "request": "launch",
             "mainClass": "foundya.Main",
-            "projectName": "FoundYa"
+            "projectName": "FoundYa",
+            "vmArgs": "--enable-native-access=ALL-UNNAMED"
         },
         {
             "type": "java",
             "name": "Run System Verification Test (All 12 Features)",
             "request": "launch",
             "mainClass": "foundya.SystemVerificationTest",
-            "projectName": "FoundYa"
+            "projectName": "FoundYa",
+            "vmArgs": "--enable-native-access=ALL-UNNAMED"
         }
     ]
 }

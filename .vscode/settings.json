@@ -7,5 +7,16 @@
         "lib/slf4j-api-1.7.36.jar",
         "lib/slf4j-nop-1.7.36.jar"
     ],
-    "java.project.outputPath": "bin"
+    "java.project.outputPath": "bin",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-26",
+            "path": "C:/Program Files/Java/jdk-26.0.2.1",
+            "default": true
+        },
+        {
+            "name": "JavaSE-25",
+            "path": "C:/Users/aarez/.vscode/extensions/redhat.java-1.58.0-win32-x64/jre/25.0.4.1-win32-x86_64"
+        }
+    ]
 }
