@@ -126,6 +126,8 @@ public class AdminPanel extends JPanel {
     private JComboBox<String> usersStatusCombo;
     private ActionButton usersSearchBtn;
     private ActionButton usersResetBtn;
+    private JButton promoteBtn;
+    private JButton demoteBtn;
     private JButton suspendBtn;
     private JButton activateBtn;
     private JButton resetPasswordBtn;
@@ -1449,6 +1451,12 @@ public class AdminPanel extends JPanel {
         JButton refreshBtn = AppWidgets.createActionButton("Refresh", ButtonVariant.SECONDARY, UIUtils::renderRefreshIcon);
         refreshBtn.addActionListener(e -> refreshUsers());
 
+        promoteBtn = AppWidgets.createActionButton("Promote to Admin", ButtonVariant.PRIMARY, UIUtils::renderShieldIcon);
+        promoteBtn.addActionListener(e -> promoteSelectedUser());
+
+        demoteBtn = AppWidgets.createActionButton("Demote to User", ButtonVariant.SECONDARY, UIUtils::renderUserIcon);
+        demoteBtn.addActionListener(e -> demoteSelectedUser());
+
         suspendBtn = AppWidgets.createActionButton("Suspend Account", ButtonVariant.DANGER, UIUtils::renderAlertIcon);
         suspendBtn.addActionListener(e -> suspendSelectedUser());
 
@@ -1459,16 +1467,88 @@ public class AdminPanel extends JPanel {
         resetPasswordBtn.addActionListener(e -> resetSelectedUserPassword());
 
         boolean isAdmin = SessionContext.isAdmin();
+        promoteBtn.setVisible(isAdmin);
+        demoteBtn.setVisible(isAdmin);
         suspendBtn.setVisible(isAdmin);
         activateBtn.setVisible(isAdmin);
         resetPasswordBtn.setVisible(isAdmin);
 
         bottom.add(refreshBtn);
+        bottom.add(promoteBtn);
+        bottom.add(demoteBtn);
         bottom.add(resetPasswordBtn);
         bottom.add(suspendBtn);
         bottom.add(activateBtn);
         p.add(bottom, BorderLayout.SOUTH);
         return p;
+    }
+
+    private void promoteSelectedUser() {
+        if (!SessionContext.isAdmin()) {
+            JOptionPane.showMessageDialog(this, "Access Denied: Only administrator accounts can promote users.", "Unauthorized", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        int sel = usersTable.getSelectedRow();
+        if (sel < 0 || sel >= usersList.size()) {
+            JOptionPane.showMessageDialog(this, "Select a user first.");
+            return;
+        }
+        User u = usersList.get(sel);
+        if (u.isAdmin()) {
+            JOptionPane.showMessageDialog(this, u.getName() + " is already an Administrator.", "Info", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        String r = AppWidgets.showStyledInputDialog(
+                this,
+                "Promote User to Administrator",
+                "User: " + u.getName() + " (" + u.getAccountCode() + ")",
+                "Enter administrative justification / reason:",
+                "Appointed as campus lost & found administrator"
+        );
+        if (r != null && !r.trim().isEmpty()) {
+            try {
+                Map<String, Object> res = accountCtrl.promoteToAdmin(u.getId(), r.trim());
+                JOptionPane.showMessageDialog(this, res.get("message"), "User Promoted", JOptionPane.INFORMATION_MESSAGE);
+                refreshUsers();
+                refreshAuditLogs();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void demoteSelectedUser() {
+        if (!SessionContext.isAdmin()) {
+            JOptionPane.showMessageDialog(this, "Access Denied: Only administrator accounts can manage roles.", "Unauthorized", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        int sel = usersTable.getSelectedRow();
+        if (sel < 0 || sel >= usersList.size()) {
+            JOptionPane.showMessageDialog(this, "Select a user first.");
+            return;
+        }
+        User u = usersList.get(sel);
+        if (!u.isAdmin()) {
+            JOptionPane.showMessageDialog(this, u.getName() + " is not an Administrator.", "Info", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        String r = AppWidgets.showStyledInputDialog(
+                this,
+                "Revoke Administrator Privileges",
+                "Admin: " + u.getName() + " (" + u.getAccountCode() + ")",
+                "Enter reason for role reassignment:",
+                "Administrative term concluded"
+        );
+        if (r != null && !r.trim().isEmpty()) {
+            try {
+                Map<String, Object> res = accountCtrl.demoteToUser(u.getId(), r.trim());
+                JOptionPane.showMessageDialog(this, res.get("message"), "Role Updated", JOptionPane.INFORMATION_MESSAGE);
+                refreshUsers();
+                refreshAuditLogs();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }
 
     private void suspendSelectedUser() {
@@ -1699,6 +1779,8 @@ public class AdminPanel extends JPanel {
     private void refreshUsers() {
         try {
             boolean isAdmin = SessionContext.isAdmin();
+            if (promoteBtn != null) promoteBtn.setVisible(isAdmin);
+            if (demoteBtn != null) demoteBtn.setVisible(isAdmin);
             if (suspendBtn != null) suspendBtn.setVisible(isAdmin);
             if (activateBtn != null) activateBtn.setVisible(isAdmin);
             if (resetPasswordBtn != null) resetPasswordBtn.setVisible(isAdmin);
